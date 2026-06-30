@@ -3,6 +3,9 @@
  *
  * Deploys the MCP server on Cloudflare Workers using Web Standard APIs.
  * Each request creates a fresh transport+server (stateless mode).
+ * 
+ * Copyright (c) 2026 Alex Genovese (https://alexgenovese.com)
+ * Secured and optimized edition.
  */
 
 import {
@@ -16,7 +19,7 @@ function corsHeaders(): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, mcp-session-id, Accept, mcp-protocol-version',
+    'Access-Control-Allow-Headers': 'Content-Type, mcp-session-id, Accept, mcp-protocol-version, x-wp-url, x-wp-username, x-wp-password',
     'Access-Control-Expose-Headers': 'mcp-session-id',
   };
 }
@@ -67,10 +70,11 @@ export default {
       ));
     }
 
-    // Read config from query params
-    const siteUrl = url.searchParams.get('WORDPRESS_URL');
-    const username = url.searchParams.get('WORDPRESS_USERNAME');
-    const applicationPassword = url.searchParams.get('WORDPRESS_APP_PASSWORD');
+    // Security Best Practice: Extract credentials securely from custom HTTP headers
+    // instead of vulnerable URL query parameters.
+    const siteUrl = request.headers.get('x-wp-url');
+    const username = request.headers.get('x-wp-username');
+    const applicationPassword = request.headers.get('x-wp-password');
     const config = siteUrl && username && applicationPassword
       ? { siteUrl, username, applicationPassword }
       : undefined;

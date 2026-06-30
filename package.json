@@ -1,7 +1,7 @@
 {
-  "name": "@node2flow/wordpress-mcp",
+  "name": "@alexgenovese/wordpress-mcp",
   "version": "1.0.5",
-  "description": "MCP server for WordPress REST API — manage posts, pages, media, comments, categories, tags, and users",
+  "description": "MCP server for WordPress REST API — manage posts, pages, media, comments, categories, tags, and users. Secured and optimized edition.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -26,14 +26,15 @@
     "model-context-protocol",
     "ai",
     "claude",
-    "node2flow"
+    "security",
+    "best-practices"
   ],
-  "author": "Node2Flow",
+  "author": "Alex Genovese (https://alexgenovese.com)",
   "license": "MIT",
-  "homepage": "https://github.com/node2flow-th/wordpress-mcp-community",
+  "homepage": "https://github.com/alexgenovese/mcp-wordpress",
   "repository": {
     "type": "git",
-    "url": "https://github.com/node2flow-th/wordpress-mcp-community"
+    "url": "https://github.com/alexgenovese/mcp-wordpress"
   },
   "engines": {
     "node": ">=18"

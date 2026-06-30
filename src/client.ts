@@ -1,6 +1,9 @@
 /**
  * WordPress REST API Client
  * Uses Application Password authentication (HTTP Basic Auth)
+ * 
+ * Copyright (c) 2026 Alex Genovese (https://alexgenovese.com)
+ * Secured and optimized edition.
  */
 
 import type { WordPressConfig } from './types.js';
@@ -9,9 +12,23 @@ export class WordPressClient {
   private config: WordPressConfig;
 
   constructor(config: WordPressConfig) {
+    const siteUrl = config.siteUrl.replace(/\/+$/, '');
+    
+    // Security Best Practice: Enforce HTTPS to protect credentials in Basic Auth,
+    // allowing plain HTTP only for local development (localhost, 127.0.0.1, or .local domains).
+    const isLocalhost = siteUrl.includes('://localhost') || 
+                        siteUrl.includes('://127.0.0.1') || 
+                        siteUrl.includes('://127.0.0.1:') ||
+                        siteUrl.includes('://localhost:') ||
+                        siteUrl.includes('.local');
+                        
+    if (!isLocalhost && !siteUrl.startsWith('https://')) {
+      throw new Error(`Security Error: Non-secure connection blocked. WordPress URL must use HTTPS to prevent credential interception. URL: ${siteUrl}`);
+    }
+
     this.config = {
       ...config,
-      siteUrl: config.siteUrl.replace(/\/+$/, ''),
+      siteUrl,
       applicationPassword: config.applicationPassword.replace(/\s+/g, ''),
     };
   }

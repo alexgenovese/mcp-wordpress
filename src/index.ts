@@ -38,6 +38,22 @@ function getConfig() {
 }
 
 /**
+ * Extract config safely per-request from custom security HTTP headers or global process.env
+ * Avoids global process.env pollution and race conditions in concurrent environments.
+ */
+function getRequestConfig(req: any) {
+  const siteUrl = req.headers['x-wp-url'] || process.env.WORDPRESS_URL;
+  const username = req.headers['x-wp-username'] || process.env.WORDPRESS_USERNAME;
+  const applicationPassword = req.headers['x-wp-password'] || process.env.WORDPRESS_APP_PASSWORD;
+
+  if (!siteUrl || !username || !applicationPassword) {
+    return null;
+  }
+
+  return { siteUrl, username, applicationPassword };
+}
+
+/**
  * Start in stdio mode (for Claude Desktop, Cursor, VS Code)
  */
 async function startStdio() {
@@ -53,23 +69,77 @@ async function startStdio() {
 }
 
 /**
+ * Simple in-memory rate limiter middleware for HTTP endpoint protection
+ */
+const ipRequests: Record<string, { count: number; resetTime: number }> = {};
+const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
+const MAX_REQUESTS = 100; // Max 100 requests per minute
+
+function rateLimiter(req: any, res: any, next: any) {
+  const ip = req.ip || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+
+  if (!ipRequests[ip] || now > ipRequests[ip].resetTime) {
+    ipRequests[ip] = {
+      count: 1,
+      resetTime: now + RATE_LIMIT_WINDOW,
+    };
+    next();
+    return;
+  }
+
+  if (ipRequests[ip].count >= MAX_REQUESTS) {
+    res.status(429).json({
+      jsonrpc: '2.0',
+      error: { code: -32001, message: 'Rate limit exceeded. Try again in a minute.' },
+      id: null,
+    });
+    return;
+  }
+
+  ipRequests[ip].count++;
+  next();
+}
+
+/**
  * Start in HTTP mode (Streamable HTTP transport)
  */
 async function startHttp() {
   const port = parseInt(process.env.PORT || '3000', 10);
   const app = createMcpExpressApp({ host: '0.0.0.0' });
 
+  // Custom Secure CORS Policy Configuration
+  const allowedOrigins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : null;
+
+  app.use((req: any, res: any, next: any) => {
+    const origin = req.headers.origin;
+    if (origin) {
+      if (!allowedOrigins || allowedOrigins.includes(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+      } else {
+        res.status(403).send('CORS Policy: Origin not allowed');
+        return;
+      }
+    } else {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, mcp-session-id, Accept, mcp-protocol-version, x-wp-url, x-wp-username, x-wp-password');
+    res.setHeader('Access-Control-Expose-Headers', 'mcp-session-id');
+
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(204);
+      return;
+    }
+    next();
+  });
+
+  // Apply Rate Limiting
+  app.use(rateLimiter);
+
   const transports: Record<string, StreamableHTTPServerTransport> = {};
 
   app.post('/mcp', async (req: any, res: any) => {
-    const url = new URL(req.url, `http://${req.headers.host}`);
-    const qUrl = url.searchParams.get('WORDPRESS_URL');
-    const qUser = url.searchParams.get('WORDPRESS_USERNAME');
-    const qPass = url.searchParams.get('WORDPRESS_APP_PASSWORD');
-    if (qUrl) process.env.WORDPRESS_URL = qUrl;
-    if (qUser) process.env.WORDPRESS_USERNAME = qUser;
-    if (qPass) process.env.WORDPRESS_APP_PASSWORD = qPass;
-
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
 
     try {
@@ -92,7 +162,8 @@ async function startHttp() {
           }
         };
 
-        const config = getConfig();
+        // Extract credentials securely from request headers
+        const config = getRequestConfig(req);
         const server = createServer(config ?? undefined);
         await server.connect(transport);
         await transport.handleRequest(req, res, req.body);
@@ -139,12 +210,13 @@ async function startHttp() {
 
   app.get('/', (_req: any, res: any) => {
     res.json({
-      name: 'wordpress-mcp',
-      version: '1.0.1',
+      name: '@alexgenovese/wordpress-mcp',
+      version: '1.0.5',
       status: 'ok',
       tools: TOOLS.length,
       transport: 'streamable-http',
       endpoints: { mcp: '/mcp' },
+      copyright: 'Copyright (c) 2026 Alex Genovese (https://alexgenovese.com)'
     });
   });
 
