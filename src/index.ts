@@ -5,10 +5,10 @@
  * Community edition — connects to any WordPress site via REST API.
  *
  * Usage (stdio - for Claude Desktop / Cursor / VS Code):
- *   WORDPRESS_URL=https://your-site.com WORDPRESS_USERNAME=user WORDPRESS_APP_PASSWORD=pass npx @node2flow/wordpress-mcp
+ *   WORDPRESS_URL=https://your-site.com WORDPRESS_USERNAME=user WORDPRESS_APP_PASSWORD=pass npx @alexgenovese/wordpress-mcp
  *
  * Usage (HTTP - Streamable HTTP transport):
- *   WORDPRESS_URL=https://your-site.com WORDPRESS_USERNAME=user WORDPRESS_APP_PASSWORD=pass npx @node2flow/wordpress-mcp --http
+ *   WORDPRESS_URL=https://your-site.com WORDPRESS_USERNAME=user WORDPRESS_APP_PASSWORD=pass npx @alexgenovese/wordpress-mcp --http
  */
 
 import { randomUUID } from 'node:crypto';

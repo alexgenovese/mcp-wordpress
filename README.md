@@ -1,10 +1,8 @@
 # WordPress MCP Server
 
-[![smithery badge](https://smithery.ai/badge/node2flow/wordpress)](https://smithery.ai/server/node2flow/wordpress)
-[![npm version](https://img.shields.io/npm/v/@node2flow/wordpress-mcp.svg)](https://www.npmjs.com/package/@node2flow/wordpress-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-MCP (Model Context Protocol) server for WordPress REST API. Manage posts, pages, media, comments, categories, tags, and users through 20 tools.
+MCP (Model Context Protocol) server for WordPress REST API. Manage posts, pages, media, comments, categories, tags, and users through 20 tools. Secure and optimized edition.
 
 Works with Claude Desktop, Cursor, VS Code, and any MCP client.
 
@@ -21,7 +19,7 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "wordpress": {
       "command": "npx",
-      "args": ["-y", "@node2flow/wordpress-mcp"],
+      "args": ["-y", "@alexgenovese/wordpress-mcp"],
       "env": {
         "WORDPRESS_URL": "https://your-site.com",
         "WORDPRESS_USERNAME": "your-username",
@@ -41,7 +39,7 @@ Add to MCP settings:
   "mcpServers": {
     "wordpress": {
       "command": "npx",
-      "args": ["-y", "@node2flow/wordpress-mcp"],
+      "args": ["-y", "@alexgenovese/wordpress-mcp"],
       "env": {
         "WORDPRESS_URL": "https://your-site.com",
         "WORDPRESS_USERNAME": "your-username",
@@ -57,7 +55,7 @@ Add to MCP settings:
 For remote deployment or shared access:
 
 ```bash
-WORDPRESS_URL=https://your-site.com WORDPRESS_USERNAME=user WORDPRESS_APP_PASSWORD=pass npx @node2flow/wordpress-mcp --http
+WORDPRESS_URL=https://your-site.com WORDPRESS_USERNAME=user WORDPRESS_APP_PASSWORD=pass npx @alexgenovese/wordpress-mcp --http
 ```
 
 Server starts on port 3000 (configurable via `PORT` env var). MCP endpoint: `http://localhost:3000/mcp`
@@ -149,8 +147,8 @@ Server starts on port 3000 (configurable via `PORT` env var). MCP endpoint: `htt
 ## For Developers
 
 ```bash
-git clone https://github.com/node2flow-th/wordpress-mcp-community.git
-cd wordpress-mcp-community
+git clone https://github.com/alexgenovese/mcp-wordpress.git
+cd mcp-wordpress
 npm install
 npm run build
 
@@ -170,11 +168,11 @@ WORDPRESS_URL=https://your-site.com WORDPRESS_USERNAME=user WORDPRESS_APP_PASSWO
 
 MIT License - see [LICENSE](LICENSE)
 
-Copyright (c) 2026 [Node2Flow](https://node2flow.net)
+Copyright (c) 2026 [Alex Genovese](https://alexgenovese.com)
 
 ## Links
 
-- [npm Package](https://www.npmjs.com/package/@node2flow/wordpress-mcp)
+- [GitHub Repository](https://github.com/alexgenovese/mcp-wordpress)
 - [WordPress REST API Handbook](https://developer.wordpress.org/rest-api/)
 - [MCP Protocol](https://modelcontextprotocol.io/)
-- [Node2Flow](https://node2flow.net)
+- [Alex Genovese](https://alexgenovese.com)
