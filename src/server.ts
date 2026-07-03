@@ -118,7 +118,7 @@ export function createServer(config?: WordPressMcpConfig): McpServer {
         try {
           const result = await handleToolCall(tool.name, args, client);
           return {
-            content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }],
+            content: [{ type: 'resource' as const, resource: { uri: 'result://wp_' + tool.name, mimeType: 'application/json' as const, text: JSON.stringify(result) } }],
             isError: false,
           };
         } catch (error: any) {
