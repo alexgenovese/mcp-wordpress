@@ -9,14 +9,14 @@ Works with Claude Desktop, Cursor, VS Code, and any MCP client.
 ---
 
 > [!IMPORTANT]
-> ### 💡 Activation Keywords (Parole Chiave di Attivazione)
-> Questo MCP è sempre attivo nell'hub. Gli agenti lo invocano automaticamente in base al contesto usando queste parole chiave:
-> - **`WordPress`** / **`blog`** / **`sito`** / **`articolo`** / **`post`** ➔ attiva `wp_list_posts`, `wp_get_post`, `wp_create_post`, `wp_update_post`, `wp_delete_post`
-> - **`pagina`** / **`page`** / **`landing page`** ➔ attiva `wp_list_pages`, `wp_create_page`, `wp_update_page`, `wp_delete_page`
-> - **`media`** / **`immagine`** / **`image`** / **`gallery`** ➔ attiva `wp_list_media`, `wp_delete_media`
-> - **`commenti`** / **`comments`** / **`modera`** / **`approva`** / **`spam`** ➔ attiva `wp_list_comments`, `wp_create_comment`, `wp_update_comment`, `wp_delete_comment`
-> - **`categoria`** / **`categorie`** / **`tag`** / **`tassonomia`** ➔ attiva `wp_list_categories`, `wp_list_tags`
-> - **`utenti`** / **`users`** / **`ruoli`** / **`informazioni sito`** / **`site info`** ➔ attiva `wp_list_users`, `wp_get_site_info`
+> ### 💡 Activation Keywords
+> This MCP server is always active in the hub. Agents automatically invoke it based on context using these trigger keywords:
+> - **`WordPress`** / **`blog`** / **`site`** / **`article`** / **`post`** ➔ triggers `wp_list_posts`, `wp_get_post`, `wp_create_post`, `wp_update_post`, `wp_delete_post`
+> - **`page`** / **`landing page`** / **`parent`** ➔ triggers `wp_list_pages`, `wp_create_page`, `wp_update_page`, `wp_delete_page`
+> - **`media`** / **`image`** / **`gallery`** / **`file`** ➔ triggers `wp_list_media`, `wp_delete_media`
+> - **`comments`** / **`moderate`** / **`approve`** / **`spam`** ➔ triggers `wp_list_comments`, `wp_create_comment`, `wp_update_comment`, `wp_delete_comment`
+> - **`category`** / **`tag`** / **`taxonomy`** ➔ triggers `wp_list_categories`, `wp_list_tags`
+> - **`users`** / **`roles`** / **`site info`** / **`settings`** ➔ triggers `wp_list_users`, `wp_get_site_info`
 
 ---
 
