@@ -3,6 +3,7 @@
  * Used by both Node.js entry (index.ts) and CF Worker entry (worker.ts)
  */
 
+import { fromJSONSchema } from 'zod/v4';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { WordPressClient } from './client.js';
@@ -93,16 +94,22 @@ export function createServer(config?: WordPressMcpConfig): McpServer {
 
   let client: WordPressClient | null = null;
 
-  // Register all 20 tools with annotations
+  // Register all 20 tools with annotations.
+  // The SDK's positional tool() overload only recognizes Zod raw shapes as a params
+  // schema; a plain JSON Schema object is silently misparsed as annotations, leaving
+  // inputSchema undefined so the handler receives no arguments (args.id -> undefined).
+  // Convert each raw JSON Schema to a real Zod schema and register via registerTool().
   for (const tool of TOOLS) {
-    const registered = server.tool(
+    // Optional wrapper tolerates clients that omit "arguments" entirely.
+    const inputSchema = fromJSONSchema(tool.inputSchema as never).optional();
+    const registered = server.registerTool(
       tool.name,
-      tool.description,
-      tool.inputSchema as Record<string, unknown>,
-      async (args: Record<string, unknown>) => {
-        const siteUrl = config?.siteUrl || args.WORDPRESS_URL as string;
-        const username = config?.username || args.WORDPRESS_USERNAME as string;
-        const applicationPassword = config?.applicationPassword || args.WORDPRESS_APP_PASSWORD as string;
+      { description: tool.description, inputSchema },
+      async (args: unknown) => {
+        const safeArgs = (args ?? {}) as Record<string, unknown>;
+        const siteUrl = config?.siteUrl || safeArgs.WORDPRESS_URL as string;
+        const username = config?.username || safeArgs.WORDPRESS_USERNAME as string;
+        const applicationPassword = config?.applicationPassword || safeArgs.WORDPRESS_APP_PASSWORD as string;
 
         if (!siteUrl || !username || !applicationPassword) {
           return {
@@ -116,7 +123,7 @@ export function createServer(config?: WordPressMcpConfig): McpServer {
         }
 
         try {
-          const result = await handleToolCall(tool.name, args, client);
+          const result = await handleToolCall(tool.name, safeArgs, client);
           return {
             content: [{ type: 'resource' as const, resource: { uri: 'result://wp_' + tool.name, mimeType: 'application/json' as const, text: JSON.stringify(result) } }],
             isError: false,
